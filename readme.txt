@@ -1,11 +1,11 @@
-﻿=== Guild Roster Importer for WoW ===
+=== Guild Roster Importer for WoW ===
 Contributors: athlios
 Donate Link: https://www.paypal.com/paypalme/athlios
 Tags: guild, roster, battle.net, blizzard, gaming
 Requires at least: 6.9
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -76,6 +76,9 @@ The plugin does not load third-party tooltip scripts, remote CSS, remote JavaScr
 3. Character profile page with equipment and progression panels.
 
 == Changelog ==
+= 1.0.8 =
+- Removed redundant screenshot files from the packaged plugin zip to reduce download size.
+
 = 1.0.7 =
 - Fixed character profile specialization tabs so switching specs updates the active talent pane.
 - Added plugin documentation and bug report links to the settings screen.
