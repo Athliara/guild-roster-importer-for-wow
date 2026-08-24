@@ -5,7 +5,7 @@ Tags: guild, roster, battle.net, blizzard, gaming
 Requires at least: 6.9
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.0.8
+Stable tag: 1.2.2
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -76,6 +76,23 @@ The plugin does not load third-party tooltip scripts, remote CSS, remote JavaScr
 3. Character profile page with equipment and progression panels.
 
 == Changelog ==
+= 1.2.2 =
+- Fixed character profile secondary stat cards so zero-rating stats (such as 0% Versatility) are always rendered matching official Blizzard Armory.
+- Updated plugin version to 1.2.2.
+
+= 1.2.1 =
+- Fixed character profile resource stat card display to dynamically render Mana (and other class power resources) matching official Blizzard Armory layout.
+- Updated plugin version to 1.2.1.
+
+= 1.2 =
+- Fixed Mythic Keystone character profile panel to detect and display the active season (e.g. Midnight Season 2) based on character runs and API payloads.
+- Updated plugin version to 1.2.
+
+= 1.1 =
+- Added missing raid header background images for Sporefall, The Venomous Abyss, and The Tidebound Grotto.
+- Added background images for new seasonal Mythic+ dungeons (Altar of Fangs, Murder Row, Den of Nalorakk, Voidscar Arena, The Blinding Vale, Ruby Life Pools, Temple of Sethraliss, and King's Rest).
+- Updated plugin version to 1.1.
+
 = 1.0.8 =
 - Removed redundant screenshot files from the packaged plugin zip to reduce download size.
 

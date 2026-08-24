@@ -1268,6 +1268,15 @@ class WoW_Guild_Roster_API
                     'tw' => '2026-03-26',
                 ),
             ),
+            array(
+                'title' => 'Midnight Season 2',
+                'starts' => array(
+                    'default' => '2026-08-11',
+                    'eu' => '2026-08-12',
+                    'kr' => '2026-08-13',
+                    'tw' => '2026-08-13',
+                ),
+            ),
         );
 
         foreach ($manifests as $manifest) {

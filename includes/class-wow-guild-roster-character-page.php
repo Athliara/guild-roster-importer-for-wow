@@ -515,12 +515,12 @@ class WoW_Guild_Roster_Character_Page
         $class_name = (string) ($summary['character_class']['name'] ?? '');
         $spec_name = (string) ($summary['active_spec']['name'] ?? '');
         $primary_stat_label = $this->get_primary_stat_label($class_name, $spec_name);
-        $resource_label = $this->get_resource_label($class_name, $spec_name);
+        $resource_card = $this->extract_character_resource_card_data($summary, $statistics, $class_name, $spec_name);
 
         $primary_stats = array_filter(
             array(
                 $this->build_stat_card_data('Health', $this->extract_health_value($summary, $statistics), '', 'health'),
-                $this->build_stat_card_data($resource_label, $this->extract_resource_value($resource_label, $summary, $statistics), '', $resource_label),
+                ! empty($resource_card['value']) ? $this->build_stat_card_data($resource_card['label'], $resource_card['value'], '', $resource_card['icon']) : array(),
                 $this->build_stat_card_data($primary_stat_label, $this->extract_primary_stat_value($primary_stat_label, $statistics), '', $primary_stat_label),
                 $this->build_stat_card_data('Stamina', $this->extract_named_stat_value($statistics, array('stamina')), '', 'stamina'),
             ),
@@ -745,9 +745,6 @@ class WoW_Guild_Roster_Character_Page
     {
         $manifests = $this->get_mythic_keystone_season_manifests();
         $expected_manifest = $this->get_expected_current_mythic_keystone_manifest($region);
-        if (! empty($expected_manifest['dungeons']) && $this->manifest_has_local_zone_images($expected_manifest)) {
-            return $expected_manifest;
-        }
 
         $season_name = trim((string) ($season_payload['season']['name'] ?? $season_payload['name'] ?? ''));
         if ($season_name !== '') {
@@ -919,7 +916,7 @@ class WoW_Guild_Roster_Character_Page
 
     private function fetch_mythic_keystone_season_ids(string $locale, string $token): array
     {
-        $cache_key = 'guilroim_mplus_season_ids_' . md5($locale . '|v1');
+        $cache_key = 'guilroim_mplus_season_ids_' . md5($locale . '|v2');
         $cached = get_transient($cache_key);
         if (is_array($cached) && ! empty($cached)) {
             return $cached;
@@ -1003,6 +1000,25 @@ class WoW_Guild_Roster_Character_Page
                     array('name' => 'Pit of Saron', 'slug' => 'pit-of-saron'),
                     array('name' => 'Seat of the Triumvirate', 'slug' => 'seat-of-the-triumvirate'),
                     array('name' => 'Skyreach', 'slug' => 'skyreach'),
+                ),
+            ),
+            'midnight-season-2' => array(
+                'title' => 'Midnight Season 2',
+                'starts' => array(
+                    'default' => '2026-08-11',
+                    'eu' => '2026-08-12',
+                    'kr' => '2026-08-13',
+                    'tw' => '2026-08-13',
+                ),
+                'dungeons' => array(
+                    array('name' => 'Altar of Fangs', 'slug' => 'altar-of-fangs'),
+                    array('name' => 'Murder Row', 'slug' => 'murder-row'),
+                    array('name' => 'Den of Nalorakk', 'slug' => 'den-of-nalorakk'),
+                    array('name' => 'Voidscar Arena', 'slug' => 'voidscar-arena'),
+                    array('name' => 'The Blinding Vale', 'slug' => 'the-blinding-vale'),
+                    array('name' => 'Ruby Life Pools', 'slug' => 'ruby-life-pools'),
+                    array('name' => 'Temple of Sethraliss', 'slug' => 'temple-of-sethraliss'),
+                    array('name' => "King's Rest", 'slug' => 'kings-rest'),
                 ),
             ),
         );
@@ -1789,7 +1805,15 @@ class WoW_Guild_Roster_Character_Page
             return $slug_map[$instance_id];
         }
 
-        return sanitize_title($name);
+        $slug = sanitize_title($name);
+        if ($slug === 'the-venomous-abyss') {
+            return 'venomous-abyss';
+        }
+        if ($slug === 'tidebound-grotto') {
+            return 'the-tidebound-grotto';
+        }
+
+        return $slug;
     }
 
     private function build_raid_background_url(string $region, string $slug): string
@@ -2857,6 +2881,53 @@ class WoW_Guild_Roster_Character_Page
         return '';
     }
 
+    private function extract_character_resource_card_data(array $summary, array $statistics, string $class_name, string $spec_name): array
+    {
+        $stat_power_type = trim((string) ($statistics['power_type']['name'] ?? $summary['power_type']['name'] ?? ''));
+        if ($stat_power_type !== '') {
+            $val_str = $this->extract_resource_value($stat_power_type, $summary, $statistics);
+            if ($val_str !== '') {
+                return array(
+                    'label' => ucfirst(strtolower($stat_power_type)),
+                    'value' => $val_str,
+                    'icon' => strtolower($stat_power_type),
+                );
+            }
+        }
+
+        $resource_label = $this->get_resource_label($class_name, $spec_name);
+        $val_str = $this->extract_resource_value($resource_label, $summary, $statistics);
+        if ($val_str !== '') {
+            return array(
+                'label' => $resource_label,
+                'value' => $val_str,
+                'icon' => strtolower($resource_label),
+            );
+        }
+
+        $mana_str = $this->extract_resource_value('Mana', $summary, $statistics);
+        if ($mana_str !== '') {
+            return array(
+                'label' => 'Mana',
+                'value' => $mana_str,
+                'icon' => 'mana',
+            );
+        }
+
+        foreach (array('Energy', 'Focus', 'Rage', 'Fury', 'Runic Power', 'Maelstrom') as $fallback_label) {
+            $f_str = $this->extract_resource_value($fallback_label, $summary, $statistics);
+            if ($f_str !== '') {
+                return array(
+                    'label' => $fallback_label,
+                    'value' => $f_str,
+                    'icon' => strtolower($fallback_label),
+                );
+            }
+        }
+
+        return array('label' => '', 'value' => '', 'icon' => '');
+    }
+
     private function extract_health_value(array $summary, array $statistics): string
     {
         $value = $this->find_numeric_stat_value($statistics, array('health', 'max_health'));
@@ -2931,8 +3002,8 @@ class WoW_Guild_Roster_Character_Page
         $mitigation = $this->find_numeric_stat_value($statistics, array('versatility_damage_taken_bonus', 'mitigation_versatility'));
 
         return array(
-            'percent' => $done_bonus > 0 ? $this->format_percentage_value($done_bonus) : '',
-            'rating' => $rating > 0 ? number_format_i18n((int) round($rating)) : '',
+            'percent' => $this->format_percentage_value($done_bonus),
+            'rating' => $rating > 0 ? number_format_i18n((int) round($rating)) : '0',
             /* translators: %s: versatility damage reduction percentage. */
             'extra' => $mitigation > 0 ? sprintf(__('Damage Taken Reduced: %s', 'guild-roster-importer-for-wow'), $this->format_percentage_value($mitigation)) : '',
         );
@@ -2942,15 +3013,18 @@ class WoW_Guild_Roster_Character_Page
     {
         $entry = $this->find_stat_entry($statistics, $candidates);
         if (! is_array($entry)) {
-            return array();
+            $val = $this->find_numeric_stat_value($statistics, $candidates);
+            return array(
+                'percent' => $this->format_percentage_value($val),
+                'rating' => '0',
+                'extra' => '',
+            );
         }
 
-        $percent = (isset($entry['value']) && is_numeric($entry['value']) && (float) $entry['value'] > 0)
-            ? $this->format_percentage_value((float) $entry['value'])
-            : '';
-        $rating = (isset($entry['rating_normalized']) && is_numeric($entry['rating_normalized']) && (float) $entry['rating_normalized'] > 0)
-            ? number_format_i18n((int) round((float) $entry['rating_normalized']))
-            : '';
+        $raw_percent = (isset($entry['value']) && is_numeric($entry['value'])) ? (float) $entry['value'] : 0.0;
+        $percent = $this->format_percentage_value($raw_percent);
+        $raw_rating = (isset($entry['rating_normalized']) && is_numeric($entry['rating_normalized'])) ? (float) $entry['rating_normalized'] : 0.0;
+        $rating = $raw_rating > 0 ? number_format_i18n((int) round($raw_rating)) : '0';
 
         return array(
             'percent' => $percent,
