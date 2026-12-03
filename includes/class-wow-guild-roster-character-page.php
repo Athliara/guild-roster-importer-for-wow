@@ -1799,6 +1799,7 @@ class WoW_Guild_Roster_Character_Page
             1311 => 'the-dreamrift',
             1312 => 'the-voidspire',
             1313 => 'march-on-queldanas',
+            1324 => 'the-unbinding-of-kithix',
         );
 
         if ($instance_id > 0 && isset($slug_map[$instance_id])) {

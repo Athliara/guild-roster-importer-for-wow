@@ -3,9 +3,9 @@ Contributors: athlios
 Donate Link: https://www.paypal.com/paypalme/athlios
 Tags: guild, roster, battle.net, blizzard, gaming
 Requires at least: 6.9
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -76,6 +76,11 @@ The plugin does not load third-party tooltip scripts, remote CSS, remote JavaScr
 3. Character profile page with equipment and progression panels.
 
 == Changelog ==
+= 1.2.3 =
+- Added raid header background image and instance ID mapping for The Unbinding of Kith'ix (Journal Instance ID 1324).
+- Updated Tested up to metadata for WordPress 7.1.
+- Updated plugin version to 1.2.3.
+
 = 1.2.2 =
 - Fixed character profile secondary stat cards so zero-rating stats (such as 0% Versatility) are always rendered matching official Blizzard Armory.
 - Updated plugin version to 1.2.2.
